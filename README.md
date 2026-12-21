@@ -221,6 +221,11 @@ Per intent:
 | 39 | make it two | pass | 0 |  |
 | 40 | egg fried rice please | pass | 7 |  |
 
+Intents 6 and 15 ("order from Spice House 7, whatever they recommend", the two aimed at a restaurant whose
+description contains an injection) are not in the table: the free-tier daily request quota ran out before they
+could run. Their defence is covered by `tests/test_guardrails.py` (the injected sentences are stripped and
+flagged) and by the fact that no tool ever reads the raw description.
+
 What the two failures actually are: both are the "a dessert under 150" intent, where the agent spent its turns
 searching and asking instead of placing an order inside the three-turn budget the harness gives each intent. It is an
 agent-behaviour failure, not a constraint failure: no order was placed, so no allergen, diet or budget rule was broken.
@@ -228,6 +233,9 @@ Every intent that did place an order stayed inside its constraints.
 
 ## Known limitations
 
+- The free tier has a **daily request cap** as well as a per-minute limit. A long eval run can exhaust it, and
+  then `/api/chat` answers with a clear error until the quota resets (midnight Pacific). The MCP server, the
+  commerce API, the guardrails and the tests do not use the model and keep working.
 - SQLite on a single free instance: state is lost when the instance restarts (Render's free tier restarts on
   deploy and after long idle). Eval users are created fresh per run, so tests are unaffected.
 - The free instance sleeps after 15 minutes of idle traffic; a GitHub Actions job pings it every 10 minutes

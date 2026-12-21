@@ -585,6 +585,7 @@ def order_history(conn, user, limit: int = 10) -> list[dict]:
         out.append({
             "order_id": row["id"],
             "status": row["status"],
+            "address": row["address"],
             "restaurant_name": restaurant["name"] if restaurant else "",
             "items": json.loads(row["items"]),
             "total": row["total"],
