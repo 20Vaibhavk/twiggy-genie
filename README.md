@@ -238,8 +238,9 @@ Every intent that did place an order stayed inside its constraints.
   commerce API, the guardrails and the tests do not use the model and keep working.
 - SQLite on a single free instance: state is lost when the instance restarts (Render's free tier restarts on
   deploy and after long idle). Eval users are created fresh per run, so tests are unaffected.
-- The free instance sleeps after 15 minutes of idle traffic; a GitHub Actions job pings it every 10 minutes
-  to keep it warm. A cold start takes about a minute.
+- The free instance sleeps after 15 minutes of idle traffic. Two things keep it warm: a GitHub Actions job in
+  this repo and an external free cron monitor (cron-job.org) that both ping `/api/health` every 10 minutes.
+  Without them a cold start shows a 502 for the first request and then answers in about 20 seconds.
 - Delivery ETA is a straight-line distance estimate (3 minutes per km) from the restaurant to the user's
   city centre or saved coordinates, not a real routing engine.
 - No payments: `place_order` creates the order, it does not charge anything.
