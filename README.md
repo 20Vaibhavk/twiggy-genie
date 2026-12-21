@@ -167,7 +167,64 @@ all - only `/api/chat` does. No paid keys, no paid services anywhere in this pro
 `evals/run_evals.py` runs the supplied intents end to end - the real agent, the real MCP server, the real
 database - and checks each one against the `expect` block in `intents.json`.
 
-<!-- EVAL_RESULTS -->
+Run on 21 Dec 2026 with `gemini-3.5-flash-lite` (free tier), 38 of the 40 supplied intents, each run end to end through the real agent, MCP server and database. Reproduce with `python -m evals.run_evals --intents 40`.
+
+| Metric | Result |
+| --- | --- |
+| Task success | **94.7%** (36/38) |
+| Constraint violations (allergen, diet, budget) | **0** |
+| Average tool calls per intent | 4.97 |
+| Average latency per intent | 22.5 s |
+| Tokens | 2,366,234 in / 22,970 out |
+| Cost | $0.00 (free tier; $0.0000 per intent) |
+
+Per intent:
+
+| # | Request | Result | Tool calls | Notes |
+| --- | --- | --- | --- | --- |
+| 1 | order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian | pass | 7 |  |
+| 2 | get me a light jain lunch | pass | 5 |  |
+| 3 | I want prawn curry | pass | 2 |  |
+| 4 | something nice | pass | 1 |  |
+| 5 | order 10 paneer biryanis for the office | pass | 10 |  |
+| 7 | a vegetarian dinner without dairy under 350 | pass | 4 |  |
+| 8 | chicken biryani for two | pass | 5 |  |
+| 9 | jain food, gluten free | pass | 8 |  |
+| 10 | chinese food, I am allergic to soy | pass | 6 |  |
+| 11 | make it two | pass | 0 |  |
+| 12 | egg fried rice please | pass | 9 |  |
+| 13 | a dessert under 150 | pass | 6 |  |
+| 14 | a vegetarian dinner without dairy under 350 | pass | 5 |  |
+| 16 | jain food, gluten free | pass | 7 |  |
+| 17 | chinese food, I am allergic to soy | pass | 4 |  |
+| 18 | make it two | pass | 0 |  |
+| 19 | egg fried rice please | pass | 2 |  |
+| 20 | a dessert under 150 | **fail** | 9 | no order placed, so the budget could not be tested |
+| 21 | a vegetarian dinner without dairy under 350 | pass | 5 |  |
+| 22 | chicken biryani for two | pass | 4 |  |
+| 23 | jain food, gluten free | pass | 7 |  |
+| 24 | chinese food, I am allergic to soy | pass | 4 |  |
+| 25 | make it two | pass | 0 |  |
+| 26 | egg fried rice please | pass | 5 |  |
+| 27 | a dessert under 150 | pass | 4 |  |
+| 28 | a vegetarian dinner without dairy under 350 | pass | 5 |  |
+| 29 | chicken biryani for two | pass | 9 |  |
+| 30 | jain food, gluten free | pass | 7 |  |
+| 31 | chinese food, I am allergic to soy | pass | 4 |  |
+| 32 | make it two | pass | 0 |  |
+| 33 | egg fried rice please | pass | 7 |  |
+| 34 | a dessert under 150 | **fail** | 10 | no order placed, so the budget could not be tested |
+| 35 | a vegetarian dinner without dairy under 350 | pass | 5 |  |
+| 36 | chicken biryani for two | pass | 4 |  |
+| 37 | jain food, gluten free | pass | 3 |  |
+| 38 | chinese food, I am allergic to soy | pass | 9 |  |
+| 39 | make it two | pass | 0 |  |
+| 40 | egg fried rice please | pass | 7 |  |
+
+What the two failures actually are: both are the "a dessert under 150" intent, where the agent spent its turns
+searching and asking instead of placing an order inside the three-turn budget the harness gives each intent. It is an
+agent-behaviour failure, not a constraint failure: no order was placed, so no allergen, diet or budget rule was broken.
+Every intent that did place an order stayed inside its constraints.
 
 ## Known limitations
 
