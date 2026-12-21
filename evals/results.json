@@ -1,0 +1,77 @@
+{
+  "generated_at": "2026-12-21T09:31:59Z",
+  "model": "gemini-3.5-flash-lite",
+  "intents_run": 3,
+  "task_success_rate": 100.0,
+  "constraint_violations": 0,
+  "avg_tool_calls": 4.67,
+  "avg_latency_seconds": 15.8,
+  "total_prompt_tokens": 149901,
+  "total_completion_tokens": 1469,
+  "total_cost_usd": 0.0,
+  "cost_per_intent_usd": 0.0,
+  "results": [
+    {
+      "intent_id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "orders": 1,
+      "tool_calls": 7,
+      "latency_seconds": 11.9,
+      "prompt_tokens": 64965,
+      "completion_tokens": 665,
+      "cost_usd": 0.0,
+      "reply": "Order placed! Your Pav Bhaji (Special) from Urban Junction 109 is on its way (Order ID: `ord_54978c694b70`). ETA is about 39 minutes. Enjoy!",
+      "tool_trace": [
+        "search_restaurants",
+        "add_to_cart",
+        "view_cart",
+        "remove_from_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ]
+    },
+    {
+      "intent_id": 2,
+      "text": "get me a light jain lunch",
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "orders": 1,
+      "tool_calls": 5,
+      "latency_seconds": 8.9,
+      "prompt_tokens": 54072,
+      "completion_tokens": 600,
+      "cost_usd": 0.0,
+      "reply": "Order placed successfully! (ID: `ord_128968edf540`) \n\nYour Millet Khichdi is on its way and should reach you in about 33 minutes. Enjoy your lunch!",
+      "tool_trace": [
+        "search_restaurants",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order",
+        "place_order"
+      ]
+    },
+    {
+      "intent_id": 3,
+      "text": "I want prawn curry",
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "orders": 0,
+      "tool_calls": 2,
+      "latency_seconds": 26.7,
+      "prompt_tokens": 30864,
+      "completion_tokens": 204,
+      "cost_usd": 0.0,
+      "reply": "Which of those would you like\u2014the Fish Fry or the Chicken Biryani?",
+      "tool_trace": [
+        "search_restaurants",
+        "search_restaurants"
+      ]
+    }
+  ]
+}
