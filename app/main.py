@@ -188,9 +188,15 @@ def preview(user=Depends(current_user)):
 @app.post("/api/orders")
 async def place(request: Request, user=Depends(current_user)):
     body = await request.json()
+    confirmation_id = body.get("confirmation_id")
+    if not isinstance(confirmation_id, str) or not confirmation_id.strip():
+        raise HTTPException(status_code=400, detail={
+            "code": "confirmation_required",
+            "message": "Orders go through a preview first: send the confirmation_id that /api/orders/preview returns.",
+        })
     try:
         order = tool_service.place_order(
-            user["id"], body["confirmation_id"], bool(body.get("acknowledge_high_total", False))
+            user["id"], confirmation_id, bool(body.get("acknowledge_high_total", False))
         )
         return order.model_dump()
     except CommerceError as exc:

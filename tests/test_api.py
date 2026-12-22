@@ -79,3 +79,11 @@ def test_readable_error_unwraps_exception_groups():
     assert _readable_error(wrapped) == "rate limited"
     assert _readable_error(ExceptionGroup("unhandled errors in a TaskGroup", [ValueError("boom")])) == "boom"
     assert "Try again" in _readable_error(ExceptionGroup("unhandled errors in a TaskGroup", [RuntimeError("")]))
+
+
+def test_place_without_confirmation_id_is_a_clear_400(client):
+    user = _signup(client, "no-cfm@twiggy.test")
+    headers = {"Authorization": f"Bearer {user['token']}"}
+    response = client.post("/api/orders", json={}, headers=headers)
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "confirmation_required"
