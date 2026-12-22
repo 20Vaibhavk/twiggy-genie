@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from mcp.server.transport_security import TransportSecuritySettings
 
 from . import agent, auth, commerce, config, db, seed, tool_service
+from .llm import LLMError
 from .commerce import CommerceError
 from .mcp_server import build_server
 from .schemas import AuthRequest, EvalTokenRequest, SignupRequest
@@ -268,6 +269,31 @@ def _internal_base_url(request: Request) -> str:
     return f"http://{host}:{port}"
 
 
+try:  # Python < 3.11 has no builtin ExceptionGroup; anyio brings the backport
+    BaseExceptionGroup  # type: ignore[used-before-def]
+except NameError:  # pragma: no cover
+    from exceptiongroup import BaseExceptionGroup  # type: ignore[no-redef]
+
+
+def _readable_error(exc: BaseException) -> str:
+    """anyio wraps failures from the MCP client in ExceptionGroups; show the cause, not the wrapper."""
+    seen: list[BaseException] = []
+    stack: list[BaseException] = [exc]
+    while stack and len(seen) < 20:
+        current = stack.pop()
+        seen.append(current)
+        if isinstance(current, BaseExceptionGroup):
+            stack.extend(current.exceptions)
+    for candidate in seen:
+        if isinstance(candidate, LLMError):
+            return str(candidate)
+    for candidate in seen:
+        text = str(candidate).strip()
+        if text and not text.startswith("unhandled errors in a TaskGroup"):
+            return text[:300]
+    return "Genie could not finish that turn. Try again in a moment."
+
+
 @app.post("/api/chat")
 async def chat(request: Request, user=Depends(current_user)):
     body = await request.json()
@@ -280,8 +306,8 @@ async def chat(request: Request, user=Depends(current_user)):
         try:
             async for event in agent.run(user["id"], message, history, base_url=_internal_base_url(request)):
                 yield f"data: {json.dumps(event)}\n\n"
-        except Exception as exc:  # surface the reason in the UI instead of a dead stream
-            yield f"data: {json.dumps({'type': 'error', 'message': str(exc)[:400]})}\n\n"
+        except BaseException as exc:  # surface the real reason in the UI instead of a dead stream
+            yield f"data: {json.dumps({'type': 'error', 'message': _readable_error(exc)})}\n\n"
         yield "data: {\"type\": \"end\"}\n\n"
 
     return StreamingResponse(stream(), media_type="text/event-stream",

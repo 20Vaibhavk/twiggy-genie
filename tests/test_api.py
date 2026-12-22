@@ -66,3 +66,16 @@ def test_health_and_mcp_mount(client):
     # the MCP endpoint answers a POST with a JSON-RPC error rather than a redirect
     response = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert response.status_code in (200, 400, 401, 406)
+
+
+def test_readable_error_unwraps_exception_groups():
+    """The chat stream must show the cause, not anyio's wrapper."""
+    from app.llm import LLMError
+    from app.main import _readable_error
+    from exceptiongroup import ExceptionGroup
+
+    wrapped = ExceptionGroup("unhandled errors in a TaskGroup",
+                             [ExceptionGroup("sub", [LLMError("rate limited")])])
+    assert _readable_error(wrapped) == "rate limited"
+    assert _readable_error(ExceptionGroup("unhandled errors in a TaskGroup", [ValueError("boom")])) == "boom"
+    assert "Try again" in _readable_error(ExceptionGroup("unhandled errors in a TaskGroup", [RuntimeError("")]))

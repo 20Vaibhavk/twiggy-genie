@@ -130,17 +130,24 @@ async def stream_turn(system: str, contents: list[dict], declarations: list[dict
         )
     url = f"{GEMINI_ENDPOINT}/{config.LLM_MODEL}:streamGenerateContent?alt=sse"
     turn = Turn()
-    for attempt in range(4):
+    delays = [4, 8, 15, 25]
+    for attempt in range(len(delays) + 1):
         try:
             async for event in _stream_once(url, system, contents, declarations, turn):
                 yield event
             return
         except LLMError as exc:
             message = str(exc)
-            retryable = message.startswith("LLM request failed (429") or "LLM request failed (5" in message
-            if not retryable or attempt == 3:
+            rate_limited = "LLM request failed (429" in message
+            server_error = "LLM request failed (5" in message
+            if attempt == len(delays) or not (rate_limited or server_error):
+                if rate_limited:
+                    raise LLMError(
+                        "The free-tier model is rate-limited right now. Give it a minute and try again; "
+                        "the cart and the order are safe."
+                    ) from exc
                 raise
-            await asyncio.sleep(5 * (attempt + 1))
+            await asyncio.sleep(delays[attempt])
 
 
 async def _stream_once(url: str, system: str, contents: list[dict],
