@@ -117,7 +117,7 @@ consistent lifecycle, and the web app gets the same transitions pushed over SSE.
 
 ## Tests
 
-`tests/` has 34 tests: guardrail units, commerce rules (ETA, filters, closed restaurants, one cart one
+`tests/` has 36 tests: guardrail units, commerce rules (ETA, filters, closed restaurants, one cart one
 restaurant, lifecycle), the confirmation flow (forged id, reuse, expiry, cart edit, cross-user), the REST API
 (per-user isolation), and a real MCP client connecting over HTTP and running a full order plus an allergen
 trap. `python -m pytest tests -q` needs no API key.

@@ -133,7 +133,7 @@ python -m uvicorn app.main:app --port 7860
 The database is created and seeded from `data/` on first start.
 
 ```bash
-python -m pytest tests -q          # 34 tests, no API key needed
+python -m pytest tests -q          # 36 tests, no API key needed
 python -m evals.run_evals --intents 25   # eval run (needs LLM_API_KEY)
 ```
 
@@ -245,7 +245,7 @@ The brief allows any AI tool and asks for an honest log, so this is the real one
 
 - **The implementation was written with an AI coding assistant** working from the brief: the commerce API,
   the MCP server, the agent loop, the web app, the tests and the eval script. It was not typed by hand.
-- **What was checked rather than assumed:** every claim in this README comes from a real run - the 34 tests,
+- **What was checked rather than assumed:** every claim in this README comes from a real run - the 36 tests,
   the eval table, and a real MCP client against the deployed endpoint. The two areas checked hardest were the
   confirmation flow and the guardrails, because those are the two places where being wrong costs money or
   makes someone ill.
