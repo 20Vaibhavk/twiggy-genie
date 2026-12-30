@@ -107,3 +107,14 @@ def test_order_lifecycle_advances(server, eval_user, monkeypatch):
         assert moved["status"] == "ACCEPTED"
         cancelled = commerce.cancel_order(conn, row, order["order_id"])
         assert cancelled["status"] == "CANCELLED"
+
+
+def test_a_seeded_restaurant_is_open_whatever_the_hour(server, eval_user):
+    """The suite runs at any hour; if the seed data leaves nothing open, every ordering test fails
+    on the wall clock. This is the check that would have caught that at 23:30."""
+    from app import db
+
+    with db.session() as conn:
+        rows = conn.execute("SELECT * FROM restaurants WHERE is_open = 1").fetchall()
+        open_now = [r for r in rows if commerce.is_open_now(r)]
+    assert open_now, "no seeded restaurant is open at the current time"

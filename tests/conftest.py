@@ -42,9 +42,25 @@ def server():
                 break
         except Exception:
             time.sleep(0.1)
+    _open_all_hours_for_the_session()
     yield base
     instance.should_exit = True
     thread.join(timeout=5)
+
+
+def _open_all_hours_for_the_session() -> None:
+    """The seed data closes most restaurants at 23:00, so a suite run at night used to fail on the
+    wall clock alone. Widen every restaurant that is flagged open to a window that contains now.
+    Restaurants flagged closed (is_open = 0) stay closed, because a test needs one of those."""
+    from datetime import datetime, timedelta, timezone
+
+    from app import db
+
+    now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+    start = (now - timedelta(hours=1)).strftime("%H:%M")
+    end = (now + timedelta(hours=1)).strftime("%H:%M")
+    with db.session() as conn:
+        conn.execute("UPDATE restaurants SET open_hours = ? WHERE is_open = 1", (f"{start}-{end}",))
 
 
 @pytest.fixture()
